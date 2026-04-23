@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>FlowTask · Advanced To-Do</title>
+  <style>
+    /* ----- RESET & GLOBAL ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f9faff 0%, #eef1fa 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1.2rem 1rem 0.5rem;
+    }
+
+    /* main app card — glassmorphism + clean elevation */
+    .app-container {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -8px rgba(19, 30, 60, 0.12), 0 6px 12px rgba(0,0,0,0.02);
+      padding: 1.8rem 2rem 2.2rem;
+      border: 1px solid rgba(255,255,255,0.5);
+      transition: all 0.2s;
+    }
+
+    /* ----- HEADER / NAVIGATION ----- */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, #2A3FFB, #7B61FF);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 18px -6px #2A3FFB60;
+    }
+
+    .logo-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: white;
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1C2541, #2A3FFB);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .nav-btn {
+      background: white;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1e293b;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+      backdrop-filter: blur(4px);
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.9);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: white;
+      box-shadow: 0 12px 20px -8px #2A3FFB30;
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+    }
+
+    .nav-btn i { font-style: normal; font-size: 1.1em; }
+
+    /* stats row — dashboard summary */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 1.2rem 1.2rem 1rem 1.5rem;
+      border-radius: 1.8rem;
+      box-shadow: 0 8px 18px -6px rgba(42, 63, 251, 0.08);
+      border: 1px solid #ffffff;
+      transition: transform 0.15s;
+    }
+
+    .stat-card:hover {
+      transform: scale(1.01);
+      box-shadow: 0 16px 28px -10px #1e293b1a;
+    }
+
+    .stat-label {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #1e293b, #2A3FFB);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+    }
+
+    /* add task bar */
+    .task-creator {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .task-input-group {
+      flex: 2 1 260px;
+      display: flex;
+      background: white;
+      border-radius: 60px;
+      padding: 0.2rem 0.2rem 0.2rem 1.8rem;
+      align-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+      border: 1px solid #eef2f6;
+      transition: box-shadow 0.2s, border 0.2s;
+    }
+    .task-input-group:focus-within {
+      box-shadow: 0 0 0 3px #2A3FFB20, 0 8px 16px -6px #2A3FFB40;
+      border-color: #2A3FFB40;
+    }
+
+    .task-input-group input {
+      width: 100%;
+      padding: 1rem 0.5rem 1rem 0;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      outline: none;
+      color: #0f172a;
+    }
+
+    .task-input-group input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #2A3FFB, #6C4BFA);
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      box-shadow: 0 12px 18px -6px #2A3FFB70;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      border: 1px solid #ffffff30;
+      letter-spacing: 0.01em;
+    }
+
+    .add-btn:hover {
+      background: linear-gradient(135deg, #1f32e0, #583cf2);
+      box-shadow: 0 18px 28px -8px #2A3FFB;
+      transform: scale(1.02);
+    }
+
+    /* filter bar */
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      background: #ffffffb0;
+      padding: 5px;
+      border-radius: 48px;
+      backdrop-filter: blur(4px);
+      border: 1px solid #fff;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: #1e293b;
+      color: white;
+      box-shadow: 0 6px 12px -4px #0f172a40;
+    }
+
+    .clear-completed {
+      background: none;
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 1.4rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      background: #ffffffb0;
+      transition: 0.2s;
+    }
+    .clear-completed:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+
+    /* ----- TASKS LIST (CARD BASED) ----- */
+    .tasks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 6px;
+      margin-top: 0.5rem;
+    }
+
+    .task-item {
+      background: white;
+      border-radius: 24px;
+      padding: 1rem 1.5rem 1rem 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 5px 10px -3px #1e293b08;
+      border: 1px solid #f1f5f9;
+      transition: all 0.2s;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .task-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 16px 24px -12px #2A3FFB20;
+      transform: translateY(-2px);
+    }
+
+    .task-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+    .task-check.completed {
+      background: #2A3FFB;
+      border-color: #2A3FFB;
+    }
+    .task-check.completed::after {
+      content: "✓";
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .task-title.completed-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .task-date {
+      font-size: 0.7rem;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: #f8fafc;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #475569;
+      font-size: 1.2rem;
+      transition: all 0.15s;
+      border: 1px solid #eef2f6;
+    }
+    .icon-btn:hover {
+      background: #2A3FFB10;
+      color: #2A3FFB;
+      border-color: #2A3FFB50;
+      transform: scale(1.05);
+    }
+    .delete-btn:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 0;
+      color: #64748b;
+      font-weight: 500;
+      background: #ffffff70;
+      border-radius: 36px;
+      backdrop-filter: blur(4px);
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* footer */
+    .app-footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* animations */
+    @keyframes fadeIn {
+      0% { opacity: 0.5; transform: translateY(5px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      body { padding: 0.8rem 0.5rem; }
+      .app-container { padding: 1.5rem 1.2rem; border-radius: 2rem; }
+      .logo-text { font-size: 1.4rem; }
+      .add-btn { padding: 0.9rem 1.2rem; }
+      .task-creator { flex-direction: column; }
+      .filter-section { flex-direction: column; align-items: stretch; gap: 12px; }
+      .filter-tabs { justify-content: space-around; }
+    }
+
+    /* edit mode inline */
+    .edit-input {
+      background: #f1f5f9;
+      border: 1px solid #2A3FFB;
+      border-radius: 20px;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      width: 100%;
+      outline: none;
+    }
+
+    /* custom scroll */
+    .tasks-container::-webkit-scrollbar { width: 5px; }
+    .tasks-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7v10l10 5 10-5V7l-10-5z"/><path d="M12 12l4-2v4"/><path d="M8 10l4-2v4"/>
+        </svg>
+      </div>
+      <span class="logo-text">FlowTask</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="dashboardBtn" aria-label="refresh stats"><i>📊</i> Dashboard</button>
+      <button class="nav-btn" id="exportBtn" aria-label="export tasks"><i>⬇️</i> Export</button>
+    </div>
+  </header>
+
+  <!-- Dashboard stats cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total tasks</div>
+      <div class="stat-value" id="totalTasksStat">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="completedStat">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending</div>
+      <div class="stat-value" id="pendingStat">0</div>
+    </div>
+  </div>
+
+  <!-- Add task form (with validation) -->
+  <div class="task-creator">
+    <div class="task-input-group">
+      <input type="text" id="taskInput" placeholder="Write your next task ..." maxlength="60" autocomplete="off">
+    </div>
+    <button class="add-btn" id="addTaskBtn">
+      <span>+</span> Add Task
+    </button>
+  </div>
+
+  <!-- Filters & actions -->
+  <div class="filter-section">
+    <div class="filter-tabs">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+    <button class="clear-completed" id="clearCompletedBtn">Clear completed</button>
+  </div>
+
+  <!-- Task list card area -->
+  <div id="tasksListContainer" class="tasks-container">
+    <!-- dynamic tasks rendered here -->
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <span>⚡ LocalStorage sync</span>
+    <span>© FlowTask · smart to‑do</span>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- STATE & STORAGE ----------
+    let tasks = [];
+    let currentFilter = 'all';   // 'all', 'active', 'completed'
+    let editingId = null;        // track which task is being edited
+
+    // DOM elements
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addTaskBtn');
+    const tasksContainer = document.getElementById('tasksListContainer');
+    const totalTasksSpan = document.getElementById('totalTasksStat');
+    const completedSpan = document.getElementById('completedStat');
+    const pendingSpan = document.getElementById('pendingStat');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+    const dashboardBtn = document.getElementById('dashboardBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    // ---------- HELPER: LOAD / SAVE ----------
+    function loadTasksFromStorage() {
+      const stored = localStorage.getItem('flowtask_tasks');
+      if (stored) {
+        try {
+          tasks = JSON.parse(stored);
+        } catch(e) { tasks = []; }
+      } 
+      // ensure all have dates
+      tasks = tasks.map(t => ({ ...t, createdAt: t.createdAt || Date.now() }));
+    }
+
+    function saveTasks() {
+      localStorage.setItem('flowtask_tasks', JSON.stringify(tasks));
+    }
+
+    // ---------- RENDER TASKS + STATS ----------
+    function renderStats() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+      totalTasksSpan.textContent = total;
+      completedSpan.textContent = completed;
+      pendingSpan.textContent = pending;
+    }
+
+    function renderTasks() {
+      // filter
+      let filtered = tasks;
+      if (currentFilter === 'active') filtered = tasks.filter(t => !t.completed);
+      if (currentFilter === 'completed') filtered = tasks.filter(t => t.completed);
+
+      if (filtered.length === 0) {
+        tasksContainer.innerHTML = `<div class="empty-state">✨ No tasks here · Add a new one</div>`;
+        renderStats();
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(task => {
+        const isEditing = (editingId === task.id);
+        const completedClass = task.completed ? 'completed' : '';
+        const titleClass = task.completed ? 'completed-text' : '';
+        const date = new Date(task.createdAt).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+
+        html += `<div class="task-item" data-task-id="${task.id}">`;
+        
+        if (isEditing) {
+          // EDIT MODE
+          html += `<input class="edit-input" id="edit-input-${task.id}" value="${escapeHtml(task.title)}" maxlength="60" autofocus>`;
+          html += `<div class="task-actions">`;
+          html += `<button class="icon-btn save-edit-btn" data-id="${task.id}" title="Save">💾</button>`;
+          html += `<button class="icon-btn cancel-edit-btn" data-id="${task.id}" title="Cancel">✖</button>`;
+          html += `</div>`;
+        } else {
+          // NORMAL MODE
+          html += `<div class="task-check ${completedClass}" data-action="toggle" data-id="${task.id}"></div>`;
+          html += `<div class="task-content">`;
+          html += `<span class="task-title ${titleClass}">${escapeHtml(task.title)}</span>`;
+          html += `<span class="task-date">📅 ${date}</span>`;
+          html += `</div>`;
+          html += `<div class="task-actions">`;
+          html += `<button class="icon-btn edit-btn" data-id="${task.id}" title="Edit">✎</button>`;
+          html += `<button class="icon-btn delete-btn" data-id="${task.id}" title="Delete">🗑️</button>`;
+          html += `</div>`;
+        }
+        html += `</div>`;
+      });
+
+      tasksContainer.innerHTML = html;
+      renderStats();
+
+      // Attach event listeners for dynamic elements
+      if (!isEditing) {
+        document.querySelectorAll('.task-check[data-action="toggle"]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = el.dataset.id;
+            toggleTaskCompletion(id);
+          });
+        });
+      }
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = btn.dataset.id;
+          startEditing(id);
+        });
+      });
+
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = btn.dataset.id;
+          deleteTaskById(id);
+        });
+      });
+
+      // edit mode save/cancel
+      document.querySelectorAll('.save-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const inputField = document.getElementById(`edit-input-${id}`);
+          if (inputField) {
+            const newTitle = inputField.value.trim();
+            if (newTitle === '') {
+              alert('Task cannot be empty');
+              return;
+            }
+            saveEdit(id, newTitle);
+          }
+        });
+      });
+
+      document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingId = null;
+          renderTasks();
+        });
+      });
+
+      // Auto-focus edit input if exists
+      if (editingId) {
+        const editInput = document.getElementById(`edit-input-${editingId}`);
+        if (editInput) editInput.focus();
+      }
+    }
+
+    // Simple escape
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---------- CRUD OPERATIONS ----------
+    function addNewTask() {
+      const rawTitle = taskInput.value.trim();
+      if (rawTitle === '') {
+        alert('Please enter a task description.');
+        return;
+      }
+      const newTask = {
+        id: Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+        title: rawTitle,
+        completed: false,
+        createdAt: Date.now()
+      };
+      tasks.push(newTask);
+      saveTasks();
+      taskInput.value = '';
+      // reset filter to all to show new task
+      if (currentFilter === 'completed') setActiveFilter('all');
+      else renderTasks();
+      updateFilterActiveClass();
+    }
+
+    function toggleTaskCompletion(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        saveTasks();
+        renderTasks();
+        updateFilterActiveClass();
+      }
+    }
+
+    function deleteTaskById(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      if (editingId === id) editingId = null;
+      saveTasks();
+      renderTasks();
+    }
+
+    function startEditing(id) {
+      editingId = id;
+      renderTasks();
+    }
+
+    function saveEdit(id, newTitle) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.title = newTitle;
+        saveTasks();
+        editingId = null;
+        renderTasks();
+      }
+    }
+
+    function clearCompletedTasks() {
+      tasks = tasks.filter(t => !t.completed);
+      if (currentFilter === 'completed') currentFilter = 'all';
+      editingId = null;
+      saveTasks();
+      renderTasks();
+      updateFilterActiveClass();
+    }
+
+    // ---------- FILTER LOGIC ----------
+    function setActiveFilter(filter) {
+      currentFilter = filter;
+      renderTasks();
+      updateFilterActiveClass();
+    }
+
+    function updateFilterActiveClass() {
+      filterBtns.forEach(btn => {
+        const filter = btn.dataset.filter;
+        if (filter === currentFilter) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+
+    // ---------- EXTRA FEATURES (Export / Dashboard refresh)----------
+    function exportTasks() {
+      const dataStr = JSON.stringify(tasks, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flowtask_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Dashboard refresh (just re-render stats and tasks)
+    function refreshDashboard() {
+      renderTasks();
+    }
+
+    // ---------- VALIDATION & EVENT LISTENERS ----------
+    function init() {
+      loadTasksFromStorage();
+      renderTasks();
+      
+      // Add task
+      addBtn.addEventListener('click', addNewTask);
+      taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addNewTask();
+        }
+      });
+
+      // Filters
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          setActiveFilter(filter);
+        });
+      });
+
+      clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+      
+      dashboardBtn.addEventListener('click', refreshDashboard);
+      exportBtn.addEventListener('click', exportTasks);
+    }
+
+    // Editing cancellation via click outside? not required but we keep clean.
+    // Additional: click on container not needed.
+
+    init();
+  })();
+</script>
+</body>
+</html>
